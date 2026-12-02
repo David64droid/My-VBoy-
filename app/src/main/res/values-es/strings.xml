@@ -18,6 +18,11 @@
     <string name="onscreen_input_menu_haptic_feedback">Respuesta háptica</string>
     <string name="onscreen_input_menu_parallax">Paralaje</string>
     <string name="onscreen_input_menu_show_bounds">Mostrar límites de control</string>
+    <string name="onscreen_input_menu_show_fps">Mostrar contador de FPS</string>
+    <string name="onscreen_input_menu_fps_position">Posición del contador de FPS</string>
+    <string name="fps_position_left">Arriba a la izquierda</string>
+    <string name="fps_position_center">Arriba al centro</string>
+    <string name="fps_position_right">Arriba a la derecha</string>
     <string name="onscreen_input_menu_preview">Vista previa</string>
     <string name="controller_menu_controllers">Controladores</string>
     <string name="controller_menu_manage">Administrar controladores</string>
