@@ -55,6 +55,8 @@ class GamePreferences(context: Context) {
     val controlParallax: Float
         get() = if (isAnaglyph) { field } else { 0f }
     val showControlBounds: Boolean
+    val showFps: Boolean
+    val fpsPosition: String
 
     private val volume: Float
     private val bufferSize: Int
@@ -122,6 +124,8 @@ class GamePreferences(context: Context) {
         controlParallax = convertDpToPixels(context,
             prefs.getInt("onscreen_input_parallax", 8).toFloat())
         showControlBounds = prefs.getBoolean("onscreen_input_show_bounds", false)
+        showFps = prefs.getBoolean("onscreen_input_show_fps", false)
+        fpsPosition = prefs.getString("onscreen_input_fps_position", "LEFT") ?: "LEFT"
 
         sustainedPerformanceModeOn = prefs.getBoolean("sustained_performance_mode_on", false)
     }

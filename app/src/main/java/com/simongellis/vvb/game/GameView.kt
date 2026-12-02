@@ -3,6 +3,10 @@ package com.simongellis.vvb.game
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.Color
+import android.graphics.Typeface
+import android.view.Gravity
+import android.view.View
+import android.widget.TextView
 import android.view.LayoutInflater
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.isVisible
@@ -18,6 +22,7 @@ class GameView(context: Context) : ConstraintLayout(context), LeiaAdapter.Backli
     private val _binding: GameViewBinding
     private val _renderer: Renderer
     private val _preferences: GamePreferences
+    private var _fpsView: TextView? = null
 
     // LitByLeia
     private val _leiaAdapter = LeiaAdapter.instance(context)
@@ -33,7 +38,7 @@ class GameView(context: Context) : ConstraintLayout(context), LeiaAdapter.Backli
     init {
         val emulator = Emulator.instance
         _preferences = GamePreferences(context)
-        _renderer = when(_preferences.videoMode) {
+        val baseRenderer = when(_preferences.videoMode) {
             VideoMode.ANAGLYPH -> AnaglyphRenderer(emulator, _preferences.anaglyphSettings)
             VideoMode.CARDBOARD -> CardboardRenderer(emulator, _preferences.cardboardSettings)
             VideoMode.MONO_LEFT -> MonoRenderer(emulator, _preferences.monoSettings(Eye.LEFT))
@@ -44,6 +49,12 @@ class GameView(context: Context) : ConstraintLayout(context), LeiaAdapter.Backli
                 LeiaVersion.CNSDK -> CNSDKRenderer(emulator, _preferences.cnsdkSettings)
                 null -> throw Exception("Device does not support leia")
             }
+        }
+
+        _renderer = if (_preferences.showFps) {
+            FpsCounterRenderer(baseRenderer) { fps -> updateFps(fps) }
+        } else {
+            baseRenderer
         }
 
         val layoutInflater = LayoutInflater.from(context)
@@ -60,6 +71,10 @@ class GameView(context: Context) : ConstraintLayout(context), LeiaAdapter.Backli
             uiAlignmentMarker?.isVisible = _preferences.videoMode === VideoMode.CARDBOARD
         }
 
+        if (_preferences.showFps) {
+            addFpsView()
+        }
+
         requestedOrientation = when(_preferences.videoMode.supportsPortrait) {
             true -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             false -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -69,6 +84,49 @@ class GameView(context: Context) : ConstraintLayout(context), LeiaAdapter.Backli
 
         _leiaAdapter.registerBacklightListener(this@GameView)
         checkShouldToggle3D(_preferences.isLeia)
+    }
+
+    private fun addFpsView() {
+        val density = resources.displayMetrics.density
+        val margin = (8 * density).toInt()
+        val padding = (4 * density).toInt()
+        val view = TextView(context).apply {
+            id = View.generateViewId()
+            text = "0 FPS"
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.argb(128, 0, 0, 0))
+            setPadding(padding * 2, padding, padding * 2, padding)
+            textSize = 14f
+            typeface = Typeface.MONOSPACE
+            gravity = Gravity.CENTER
+            isClickable = false
+            isFocusable = false
+        }
+        val params = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            topToTop = LayoutParams.PARENT_ID
+            topMargin = margin
+            when (_preferences.fpsPosition) {
+                "CENTER" -> {
+                    startToStart = LayoutParams.PARENT_ID
+                    endToEnd = LayoutParams.PARENT_ID
+                }
+                "RIGHT" -> {
+                    endToEnd = LayoutParams.PARENT_ID
+                    marginEnd = margin
+                }
+                else -> {
+                    startToStart = LayoutParams.PARENT_ID
+                    marginStart = margin
+                }
+            }
+        }
+        addView(view, params)
+        _fpsView = view
+    }
+
+    private fun updateFps(fps: Int) {
+        // Called from the GL thread
+        _fpsView?.post { _fpsView?.text = "$fps FPS" }
     }
 
     fun onPause() {
