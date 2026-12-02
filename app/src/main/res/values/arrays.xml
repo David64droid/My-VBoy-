@@ -36,4 +36,14 @@
         <item>@string/aspect_ratio_auto</item>
         <item>@string/aspect_ratio_stretch</item>
     </string-array>
+    <string-array name="fps_position_values">
+        <item>LEFT</item>
+        <item>CENTER</item>
+        <item>RIGHT</item>
+    </string-array>
+    <string-array name="fps_position_names">
+        <item>@string/fps_position_left</item>
+        <item>@string/fps_position_center</item>
+        <item>@string/fps_position_right</item>
+    </string-array>
 </resources>
