@@ -25,6 +25,18 @@
         app:key="onscreen_input_show_bounds"
         app:title="@string/onscreen_input_menu_show_bounds"
         app:defaultValue="false" />
+    <SwitchPreferenceCompat
+        app:key="onscreen_input_show_fps"
+        app:title="@string/onscreen_input_menu_show_fps"
+        app:defaultValue="false" />
+    <ListPreference
+        app:key="onscreen_input_fps_position"
+        app:title="@string/onscreen_input_menu_fps_position"
+        app:entries="@array/fps_position_names"
+        app:entryValues="@array/fps_position_values"
+        app:defaultValue="LEFT"
+        app:dependency="onscreen_input_show_fps"
+        app:useSimpleSummaryProvider="true" />
     <Preference
         app:key="onscreen_input_preview"
         app:title="@string/onscreen_input_menu_preview" />
