@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Virtual Virtual Boy</string>
+    <string name="app_name" translatable="false">My VBoy!</string>
     <string name="main_menu_game_actions" translatable="false">Game Actions</string>
     <string name="main_menu_now_playing" translatable="false">Now Playing</string>
     <string name="main_menu_load_game" translatable="false">Load Game</string>
