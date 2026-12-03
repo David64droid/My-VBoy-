@@ -8,10 +8,9 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 
 /**
- * Remembers where the user moved each on-screen control, and how big they made it.
+ * Remembers where the user moved (and how big they made) each on-screen control.
  * Positions are stored as a fraction of the gamepad's width/height (an offset from the
- * default position), sizes as a scale factor (1 = default size), both separately for
- * portrait and landscape.
+ * default position), separately for portrait and landscape.
  */
 class ControlLayoutStore(private val context: Context) {
     private val prefs: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -24,8 +23,6 @@ class ControlLayoutStore(private val context: Context) {
         }
 
     private fun key(name: String, axis: String) = "control_pos_${suffix}_${name}_$axis"
-
-    private fun scaleKey(name: String) = "control_scale_${suffix}_$name"
 
     /** Grid size in dp. 0 means no grid. */
     var gridSize: Int
@@ -48,14 +45,14 @@ class ControlLayoutStore(private val context: Context) {
         }
     }
 
-    /** Size multiplier of a control (1 = default size). */
-    fun getScale(name: String): Float {
-        return prefs.getFloat(scaleKey(name), 1f).coerceIn(MIN_SCALE, MAX_SCALE)
-    }
+    /** 1 = original size. */
+    fun getScale(name: String): Float = prefs.getFloat(scaleKey(name), 1f)
 
     fun putScale(name: String, scale: Float) {
-        prefs.edit { putFloat(scaleKey(name), scale.coerceIn(MIN_SCALE, MAX_SCALE)) }
+        prefs.edit { putFloat(scaleKey(name), scale) }
     }
+
+    private fun scaleKey(name: String) = "control_scale_${suffix}_$name"
 
     /** Forget every saved position and size for the current orientation. */
     fun clear() {
@@ -66,9 +63,7 @@ class ControlLayoutStore(private val context: Context) {
         }
     }
 
-    companion object {
-        private const val GRID_KEY = "control_grid_size"
-        const val MIN_SCALE = 0.5f
-        const val MAX_SCALE = 2f
+    private companion object {
+        const val GRID_KEY = "control_grid_size"
     }
 }

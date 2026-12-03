@@ -14,14 +14,18 @@ import com.simongellis.vvb.databinding.ControlEditorActivityBinding
 import kotlin.math.roundToInt
 
 /**
- * Lets the user drag the on-screen controls around (optionally snapping to a grid) and resize
- * each one independently: tap a control to select it, then use the size slider.
- * Positions and sizes are saved as soon as they change.
+ * Lets the user drag the on-screen controls around (optionally snapping to a grid) and
+ * resize each one independently. Everything is saved as soon as a control is released.
  */
 class ControlEditorActivity : AppCompatActivity() {
     private lateinit var _binding: ControlEditorActivityBinding
     private lateinit var _store: ControlLayoutStore
-    private var _sizeTracking = false
+    private var _updatingSizeSlider = false
+
+    private companion object {
+        const val MIN_SIZE_PERCENT = 30
+        const val MAX_SIZE_PERCENT = 250
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,30 +51,6 @@ class ControlEditorActivity : AppCompatActivity() {
             onControlSelected = { name, scale -> showSelection(name, scale) }
         }
 
-        _binding.sizeSeekbar.apply {
-            max = SIZE_MAX_PERCENT - SIZE_MIN_PERCENT
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar, value: Int, fromUser: Boolean) {
-                    if (!fromUser) return
-                    val percent = value + SIZE_MIN_PERCENT
-                    updateSizeLabel(_binding.editorGamepad.selectedControlName, percent)
-                    // while dragging the slider, skip the expensive sharp re-render
-                    _binding.editorGamepad.setSelectedScale(percent / 100f, crisp = !_sizeTracking)
-                }
-
-                override fun onStartTrackingTouch(seekBar: SeekBar) {
-                    _sizeTracking = true
-                }
-
-                override fun onStopTrackingTouch(seekBar: SeekBar) {
-                    _sizeTracking = false
-                    val percent = seekBar.progress + SIZE_MIN_PERCENT
-                    _binding.editorGamepad.setSelectedScale(percent / 100f, crisp = true)
-                }
-            })
-        }
-        showSelection(null, 1f)
-
         _binding.gridSeekbar.apply {
             max = 100
             progress = _store.gridSize.coerceIn(0, 100)
@@ -86,14 +66,37 @@ class ControlEditorActivity : AppCompatActivity() {
         }
         applyGridSize(_binding.gridSeekbar.progress)
 
+        _binding.sizeSeekbar.apply {
+            max = MAX_SIZE_PERCENT - MIN_SIZE_PERCENT
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, value: Int, fromUser: Boolean) {
+                    if (_updatingSizeSlider) return
+                    val applied = _binding.editorGamepad.setSelectedScale((MIN_SIZE_PERCENT + value) / 100f, commit = false)
+                    showSizeLabel((applied * 100).roundToInt())
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar) {}
+
+                override fun onStopTrackingTouch(seekBar: SeekBar) {
+                    val applied = _binding.editorGamepad.setSelectedScale(
+                        (MIN_SIZE_PERCENT + seekBar.progress) / 100f,
+                        commit = true
+                    )
+                    // the grid may have rounded the size: show what was really applied
+                    val percent = (applied * 100).roundToInt()
+                    _updatingSizeSlider = true
+                    seekBar.progress = percent.coerceIn(MIN_SIZE_PERCENT, MAX_SIZE_PERCENT) - MIN_SIZE_PERCENT
+                    _updatingSizeSlider = false
+                    showSizeLabel(percent)
+                }
+            })
+        }
+        showSelection(null, 1f)
+
         _binding.resetButton.setOnClickListener {
             _store.clear()
             _binding.editorGamepad.reloadLayout()
-            // sizes went back to default too
-            showSelection(
-                _binding.editorGamepad.selectedControlName,
-                1f
-            )
+            _binding.editorGamepad.clearSelection()
         }
         _binding.doneButton.setOnClickListener { finish() }
     }
@@ -108,34 +111,40 @@ class ControlEditorActivity : AppCompatActivity() {
         _binding.editorGamepad.gridSizePx = (value * resources.displayMetrics.density).roundToInt()
     }
 
-    /** Point the size slider at the picked control (or disable it when nothing is picked). */
     private fun showSelection(name: String?, scale: Float) {
-        val percent = (scale * 100).roundToInt().coerceIn(SIZE_MIN_PERCENT, SIZE_MAX_PERCENT)
-        _binding.sizeSeekbar.apply {
-            isEnabled = name != null
-            progress = percent - SIZE_MIN_PERCENT
-        }
-        updateSizeLabel(name, percent)
-    }
-
-    private fun updateSizeLabel(name: String?, percent: Int) {
-        _binding.sizeLabel.text = if (name == null) {
-            getString(R.string.control_editor_size_none)
+        _updatingSizeSlider = true
+        if (name == null) {
+            _binding.selectedLabel.setText(R.string.control_editor_hint)
+            _binding.sizeSeekbar.isEnabled = false
+            _binding.sizeSeekbar.progress = 100 - MIN_SIZE_PERCENT
+            _binding.sizeLabel.text = ""
         } else {
-            getString(R.string.control_editor_size_value, displayName(name), percent)
+            _binding.selectedLabel.text = getString(R.string.control_editor_selected, controlTitle(name))
+            _binding.sizeSeekbar.isEnabled = true
+            val percent = (scale * 100).roundToInt().coerceIn(MIN_SIZE_PERCENT, MAX_SIZE_PERCENT)
+            _binding.sizeSeekbar.progress = percent - MIN_SIZE_PERCENT
+            showSizeLabel(percent)
         }
+        _updatingSizeSlider = false
     }
 
-    private fun displayName(name: String): String = when (name) {
-        "dpad_left" -> getString(R.string.control_name_dpad_left)
-        "dpad_right" -> getString(R.string.control_name_dpad_right)
-        "lt" -> getString(R.string.control_name_lt)
-        "rt" -> getString(R.string.control_name_rt)
-        "a" -> getString(R.string.control_name_a)
-        "b" -> getString(R.string.control_name_b)
-        "select" -> getString(R.string.control_name_select)
-        "start" -> getString(R.string.control_name_start)
-        else -> name
+    private fun showSizeLabel(percent: Int) {
+        _binding.sizeLabel.text = getString(R.string.control_editor_size_value, percent)
+    }
+
+    private fun controlTitle(name: String): String {
+        val resId = when (name) {
+            "dpad_left" -> R.string.control_name_dpad_left
+            "dpad_right" -> R.string.control_name_dpad_right
+            "lt" -> R.string.control_name_lt
+            "rt" -> R.string.control_name_rt
+            "a" -> R.string.control_name_a
+            "b" -> R.string.control_name_b
+            "select" -> R.string.control_name_select
+            "start" -> R.string.control_name_start
+            else -> return name
+        }
+        return getString(resId)
     }
 
     private fun hideSystemUI() {
@@ -143,10 +152,5 @@ class ControlEditorActivity : AppCompatActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
-    }
-
-    private companion object {
-        val SIZE_MIN_PERCENT = (ControlLayoutStore.MIN_SCALE * 100).roundToInt()
-        val SIZE_MAX_PERCENT = (ControlLayoutStore.MAX_SCALE * 100).roundToInt()
     }
 }
