@@ -15,6 +15,7 @@ import com.simongellis.vvb.emulator.VvbLibrary
 import com.simongellis.vvb.game.GameActivity
 import com.simongellis.vvb.menu.DetailedListPreference
 import com.simongellis.vvb.menu.DetailedListPreferenceDialogFragment
+import com.simongellis.vvb.menu.GamesListFragment
 import com.simongellis.vvb.menu.MainMenuFragment
 import com.simongellis.vvb.menu.GameMenuFragment
 
@@ -32,7 +33,7 @@ class MainActivity : AppCompatActivity(R.layout.main_activity),
 
             supportFragmentManager
                 .beginTransaction()
-                .replace(R.id.fragment_container, MainMenuFragment())
+                .replace(R.id.fragment_container, GamesListFragment())
                 .setReorderingAllowed(true)
                 .commit()
         }
@@ -50,6 +51,8 @@ class MainActivity : AppCompatActivity(R.layout.main_activity),
         if (viewModel.lastEvent.compareAndSet(MainViewModel.GameEvent.Opened, null)) {
             // If we just returned from a game, show the Game Actions menu
             closeAllSubMenus()
+            // Keep the original menu underneath the Game Actions menu
+            displayFragment<MainMenuFragment>(null)
             displayFragment<GameMenuFragment>(null)
         }
     }
