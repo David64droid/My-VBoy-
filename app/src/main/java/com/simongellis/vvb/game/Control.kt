@@ -8,6 +8,8 @@ import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.simongellis.vvb.emulator.Controller
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
@@ -19,6 +21,12 @@ abstract class Control: View {
 
     protected var parallax: Float = 0f
     protected var shouldDrawBounds = false
+
+    // How much the user enlarged/shrank this control (1 = default size)
+    var sizeScale: Float = 1f
+        private set
+    // Resolution the graphic is rendered at, so enlarged controls stay sharp
+    private var _renderScale = 1f
 
     var controller: Controller? = null
 
@@ -43,6 +51,27 @@ abstract class Control: View {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         recomputeDrawable()
+    }
+
+    /**
+     * Resize this control without touching the layout (so other controls don't move).
+     * The touch area is resized with it, because touches are mapped through the view's scale.
+     * Pass crisp = false while the user is dragging a slider, then call this again with
+     * crisp = true (or [refreshRenderScale]) to re-render the graphic sharply.
+     */
+    fun setSizeScale(scale: Float, crisp: Boolean = true) {
+        sizeScale = scale
+        scaleX = scale
+        scaleY = scale
+        if (crisp) refreshRenderScale()
+    }
+
+    fun refreshRenderScale() {
+        val target = min(max(1f, sizeScale), MAX_RENDER_SCALE)
+        if (target != _renderScale) {
+            _renderScale = target
+            recomputeDrawable()
+        }
     }
 
     fun performHapticPress() {
@@ -81,11 +110,16 @@ abstract class Control: View {
         if (width <= 0 || height <= 0) {
             return
         }
+        val rs = _renderScale
         val naturalWidth = width - parallax.roundToInt()
-        val source = createBitmap(naturalWidth, height)
-        drawGrayscale(Canvas(source), naturalWidth, height)
+        val bitmapWidth = max(1, (width * rs).roundToInt())
+        val bitmapHeight = max(1, (height * rs).roundToInt())
+        val source = createBitmap(max(1, (naturalWidth * rs).roundToInt()), bitmapHeight)
+        val sourceCanvas = Canvas(source)
+        sourceCanvas.scale(rs, rs)
+        drawGrayscale(sourceCanvas, naturalWidth, height)
 
-        val bitmap = createBitmap(width, height)
+        val bitmap = createBitmap(bitmapWidth, bitmapHeight)
         val canvas = Canvas(bitmap)
 
         val paint = Paint()
@@ -94,9 +128,14 @@ abstract class Control: View {
 
         paint.colorFilter = PorterDuffColorFilter(_leftColor, PorterDuff.Mode.MULTIPLY)
         paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.LIGHTEN)
-        canvas.drawBitmap(source, parallax, 0f, paint)
+        canvas.drawBitmap(source, parallax * rs, 0f, paint)
 
         _drawable = bitmap.toDrawable(resources)
         invalidate()
+    }
+
+    private companion object {
+        // Rendering bigger than this costs a lot of memory for each press/release redraw
+        const val MAX_RENDER_SCALE = 1.5f
     }
 }

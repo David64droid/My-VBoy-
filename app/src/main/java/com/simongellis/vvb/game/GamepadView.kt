@@ -23,6 +23,7 @@ class GamepadView : ConstraintLayout {
     // Edit mode (moving the controls around)
     private var _editMode = false
     private var _dragging: Control? = null
+    private var _selected: Control? = null
     private var _dragPointerId = 0
     private var _dragDownX = 0f
     private var _dragDownY = 0f
@@ -76,8 +77,41 @@ class GamepadView : ConstraintLayout {
         set(value) {
             _editMode = value
             _dragging = null
+            if (!value) select(null)
             invalidate()
         }
+
+    /** Called (in edit mode) when the user picks a control: its name and current size scale. */
+    var onControlSelected: ((name: String?, scale: Float) -> Unit)? = null
+
+    /** The control picked in edit mode, if any. */
+    val selectedControlName: String?
+        get() = _selected?.let { controlName(it) }
+
+    /**
+     * Resize the selected control (1 = default size). Its touch area is resized with it,
+     * which includes the D-pads' touch zones. The new size is saved right away.
+     * Use crisp = false while a slider is being dragged and call again with true when it's released.
+     */
+    fun setSelectedScale(scale: Float, crisp: Boolean = true) {
+        val control = _selected ?: return
+        val name = controlName(control) ?: return
+        val clamped = scale.coerceIn(ControlLayoutStore.MIN_SCALE, ControlLayoutStore.MAX_SCALE)
+        control.setSizeScale(clamped, crisp)
+        // keep it inside the screen after growing
+        control.translationX = clampX(control, control.translationX)
+        control.translationY = clampY(control, control.translationY)
+        _store.putScale(name, clamped)
+        saveControl(control)
+        invalidate()
+    }
+
+    private fun select(control: Control?) {
+        if (_selected === control) return
+        _selected = control
+        onControlSelected?.invoke(control?.let { controlName(it) }, control?.sizeScale ?: 1f)
+        invalidate()
+    }
 
     /** Grid cell size in pixels while moving controls. 0 means move freely. */
     var gridSizePx: Int = 0
@@ -111,6 +145,7 @@ class GamepadView : ConstraintLayout {
         if (width <= 0 || height <= 0) return
         for (control in controls) {
             val name = controlName(control) ?: continue
+            control.setSizeScale(_store.getScale(name))
             val saved = _store.get(name)
             if (saved == null) {
                 control.translationX = 0f
@@ -122,26 +157,33 @@ class GamepadView : ConstraintLayout {
         }
     }
 
+    // Resizing scales a control around its center, so these give its on-screen horizontal/vertical
+    // extent once the scale is applied.
+    private fun scaledLeft(c: View) = c.left + c.width * (1f - c.scaleX) / 2f + c.translationX
+    private fun scaledTop(c: View) = c.top + c.height * (1f - c.scaleY) / 2f + c.translationY
+    private fun scaledRight(c: View) = scaledLeft(c) + c.width * c.scaleX
+    private fun scaledBottom(c: View) = scaledTop(c) + c.height * c.scaleY
+
     // Controls can't leave the gamepad area (which is the screen)
     private fun clampX(control: View, tx: Float): Float {
-        val lo = -control.left.toFloat()
-        val hi = (width - control.width - control.left).toFloat()
+        val lo = -(control.left + control.width * (1f - control.scaleX) / 2f)
+        val hi = width - control.left - control.width * (1f + control.scaleX) / 2f
         return if (hi < lo) lo else tx.coerceIn(lo, hi)
     }
 
     private fun clampY(control: View, ty: Float): Float {
-        val lo = -control.top.toFloat()
-        val hi = (height - control.height - control.top).toFloat()
+        val lo = -(control.top + control.height * (1f - control.scaleY) / 2f)
+        val hi = height - control.top - control.height * (1f + control.scaleY) / 2f
         return if (hi < lo) lo else ty.coerceIn(lo, hi)
     }
 
     private fun findControlAt(x: Float, y: Float): Control? {
         return controls
             .filter { c ->
-                x >= c.left + c.translationX && x <= c.right + c.translationX &&
-                    y >= c.top + c.translationY && y <= c.bottom + c.translationY
+                x >= scaledLeft(c) && x <= scaledRight(c) &&
+                    y >= scaledTop(c) && y <= scaledBottom(c)
             }
-            .minByOrNull { it.width * it.height } // smallest wins when controls overlap
+            .minByOrNull { it.width * it.scaleX * it.height * it.scaleY } // smallest wins when controls overlap
     }
 
     private fun moveControl(control: Control, desiredTx: Float, desiredTy: Float) {
@@ -149,9 +191,11 @@ class GamepadView : ConstraintLayout {
         var ty = desiredTy
         val grid = gridSizePx
         if (grid > 0) {
-            // snap the control's top-left corner to the grid
-            tx = (((control.left + tx) / grid).roundToInt() * grid - control.left).toFloat()
-            ty = (((control.top + ty) / grid).roundToInt() * grid - control.top).toFloat()
+            // snap the control's (visible) top-left corner to the grid
+            val offsetX = control.left + control.width * (1f - control.scaleX) / 2f
+            val offsetY = control.top + control.height * (1f - control.scaleY) / 2f
+            tx = ((offsetX + tx) / grid).roundToInt() * grid - offsetX
+            ty = ((offsetY + ty) / grid).roundToInt() * grid - offsetY
         }
         control.translationX = clampX(control, tx)
         control.translationY = clampY(control, ty)
@@ -175,6 +219,7 @@ class GamepadView : ConstraintLayout {
             MotionEvent.ACTION_DOWN -> {
                 val control = findControlAt(event.x, event.y)
                 if (control != null) {
+                    select(control)
                     _dragging = control
                     _dragPointerId = event.getPointerId(0)
                     _dragDownX = event.x
@@ -224,12 +269,12 @@ class GamepadView : ConstraintLayout {
         }
 
         for (control in controls) {
-            val paint = if (control === _dragging) _activeOutlinePaint else _outlinePaint
+            val paint = if (control === _selected) _activeOutlinePaint else _outlinePaint
             canvas.drawRect(
-                control.left + control.translationX,
-                control.top + control.translationY,
-                control.right + control.translationX,
-                control.bottom + control.translationY,
+                scaledLeft(control),
+                scaledTop(control),
+                scaledRight(control),
+                scaledBottom(control),
                 paint
             )
         }
