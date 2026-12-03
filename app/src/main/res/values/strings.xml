@@ -46,6 +46,13 @@
     <string name="fps_position_left">Top left</string>
     <string name="fps_position_center">Top center</string>
     <string name="fps_position_right">Top right</string>
+    <string name="onscreen_input_menu_edit_layout">Move On-Screen Controls</string>
+    <string name="onscreen_input_menu_edit_layout_summary">Drag the controls to place them where you want, with an optional grid</string>
+    <string name="control_editor_hint">Drag a control to move it. Positions are saved automatically.</string>
+    <string name="control_editor_grid_off">Grid: off (free movement)</string>
+    <string name="control_editor_grid_value">Grid: %1$d</string>
+    <string name="control_editor_reset">Reset</string>
+    <string name="control_editor_done">Done</string>
     <string name="onscreen_input_menu_preview">Preview</string>
     <string name="controller_menu_controllers">Controllers</string>
     <string name="controller_menu_manage">Manage Controllers</string>
