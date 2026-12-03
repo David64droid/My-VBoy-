@@ -74,6 +74,9 @@ class DpadControl: Control {
         }
 
         setOnTouchListener { v, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && !isInTouchArea(event.x, event.y)) {
+                return@setOnTouchListener false
+            }
             val oldActiveButtons = _activeButtons
             val newActiveButtons = getPressed(event)
             _activeButtons = newActiveButtons
@@ -137,12 +140,14 @@ class DpadControl: Control {
             return 0
         }
 
+        // Adjust the touch to compensate for parallax, and map it so that the touch area
+        // can be bigger or smaller than what is drawn
+        val half = height / 2f
+        val q = touchFraction
+        val touchX = (event.x - parallax / 2 - half) / q + half
+        val touchY = (event.y - half) / q + half
         val touch = Path().apply {
-            addRect(event.x - 1, event.y - 1, event.x + 1, event.y + 1, Path.Direction.CW)
-            transform(Matrix().apply {
-                // adjust the touch to compensate for parallax
-                setTranslate(-parallax / 2, 0f)
-            })
+            addRect(touchX - 1, touchY - 1, touchX + 1, touchY + 1, Path.Direction.CW)
         }
 
         var result = 0

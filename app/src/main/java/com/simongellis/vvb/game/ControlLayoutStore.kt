@@ -54,9 +54,18 @@ class ControlLayoutStore(private val context: Context) {
 
     private fun scaleKey(name: String) = "control_scale_${suffix}_$name"
 
+    private fun touchKey(name: String) = "control_touch_${suffix}_$name"
+
+    /** Touch area relative to the control's size. 1 = the usual touch area. */
+    fun getTouchRatio(name: String): Float = prefs.getFloat(touchKey(name), 1f)
+
+    fun putTouchRatio(name: String, ratio: Float) {
+        prefs.edit { putFloat(touchKey(name), ratio) }
+    }
+
     /** Forget every saved position and size for the current orientation. */
     fun clear() {
-        val prefixes = listOf("control_pos_${suffix}_", "control_scale_${suffix}_")
+        val prefixes = listOf("control_pos_${suffix}_", "control_scale_${suffix}_", "control_touch_${suffix}_")
         val keys = prefs.all.keys.filter { key -> prefixes.any { key.startsWith(it) } }
         prefs.edit {
             keys.forEach { remove(it) }

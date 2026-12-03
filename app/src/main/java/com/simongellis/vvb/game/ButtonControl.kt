@@ -42,9 +42,13 @@ class ButtonControl: Control {
         _boundsPaint.color = ColorUtils.setAlphaComponent(Color.DKGRAY, 0x80)
         _onTouch = ::handleTouch
         setOnTouchListener { v, event ->
-            _onTouch(event)
-            v.performClick()
-            true
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && !isInTouchArea(event.x, event.y)) {
+                false // outside the touch area: let whatever is underneath handle it
+            } else {
+                _onTouch(event)
+                v.performClick()
+                true
+            }
         }
     }
 

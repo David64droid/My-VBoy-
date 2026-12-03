@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import com.simongellis.vvb.emulator.Controller
 import kotlin.math.ceil
+import kotlin.math.max
 import kotlin.math.roundToInt
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
@@ -30,13 +31,43 @@ abstract class Control: View {
     var userScale: Float = 1f
         private set
 
-    fun setUserScale(value: Float, rerender: Boolean = true) {
+    /**
+     * Size of the touch area relative to the control's size (1 = the usual touch area).
+     * It can be bigger or smaller than what is drawn.
+     */
+    var touchRatio: Float = 1f
+        private set
+
+    /** The part of the view (0..1) that reacts to touches, centered. */
+    val touchFraction: Float
+        get() = touchRatio / max(1f, touchRatio)
+
+    fun updateUserScale(value: Float, rerender: Boolean = true) {
         userScale = value
-        scaleX = value
-        scaleY = value
+        applyViewScale()
         if (rerender) {
             recomputeDrawable()
         }
+    }
+
+    fun updateTouchRatio(value: Float) {
+        touchRatio = value
+        applyViewScale()
+        invalidate()
+    }
+
+    // The view itself is as big as the biggest of "what is drawn" and "what reacts to touches"
+    private fun applyViewScale() {
+        val scale = userScale * max(1f, touchRatio)
+        scaleX = scale
+        scaleY = scale
+    }
+
+    /** Is this point (in the view's own coordinates) inside the touch area? */
+    fun isInTouchArea(x: Float, y: Float): Boolean {
+        val q = touchFraction
+        return kotlin.math.abs(x - width / 2f) <= q * width / 2f &&
+            kotlin.math.abs(y - height / 2f) <= q * height / 2f
     }
 
     constructor(context: Context) : super(context)
@@ -89,8 +120,13 @@ abstract class Control: View {
 
     override fun onDraw(canvas: Canvas) {
         _drawable?.apply {
+            // When the touch area is bigger than the graphic, shrink the graphic back to its size
+            val inverse = 1f / max(1f, touchRatio)
+            canvas.save()
+            canvas.scale(inverse, inverse, width / 2f, height / 2f)
             setBounds(0, 0, width, height)
             draw(canvas)
+            canvas.restore()
         }
     }
 

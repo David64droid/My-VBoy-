@@ -3,6 +3,7 @@ package com.simongellis.vvb.game
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -43,6 +44,19 @@ class GamepadView : ConstraintLayout {
         color = Color.argb(255, 255, 220, 0)
         style = Paint.Style.STROKE
         strokeWidth = 5f
+    }
+
+    private val _touchPaint = Paint().apply {
+        color = Color.argb(150, 0, 220, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = 2f
+        pathEffect = DashPathEffect(floatArrayOf(14f, 10f), 0f)
+    }
+    private val _touchActivePaint = Paint().apply {
+        color = Color.argb(255, 0, 220, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = 4f
+        pathEffect = DashPathEffect(floatArrayOf(14f, 10f), 0f)
     }
 
     constructor(context: Context) : super(context)
@@ -90,7 +104,7 @@ class GamepadView : ConstraintLayout {
         }
 
     /** Called when the user taps a control (name = layout id, e.g. "dpad_left") or deselects it (null). */
-    var onControlSelected: ((name: String?, scale: Float) -> Unit)? = null
+    var onControlSelected: ((name: String?, scale: Float, touchRatio: Float) -> Unit)? = null
 
     /** Put every control back in its saved position and size (or the default ones if none is saved). */
     fun reloadLayout() {
@@ -100,7 +114,7 @@ class GamepadView : ConstraintLayout {
 
     fun clearSelection() {
         _selected = null
-        onControlSelected?.invoke(null, 1f)
+        onControlSelected?.invoke(null, 1f, 1f)
         invalidate()
     }
 
@@ -113,7 +127,36 @@ class GamepadView : ConstraintLayout {
         val control = _selected ?: return scale
         _resizing = !commit
         val applied = snapScale(control, scale)
-        control.setUserScale(applied, rerender = commit)
+        control.updateUserScale(applied, rerender = commit)
+        control.translationX = clampX(control, control.translationX)
+        control.translationY = clampY(control, control.translationY)
+        if (commit) {
+            saveControl(control)
+        }
+        invalidate()
+        return applied
+    }
+
+    /**
+     * Change the touch area of the selected control (1 = the usual touch area for its size),
+     * independently of how big it is drawn. Same commit rules as [setSelectedScale].
+     * Returns the ratio that was really applied.
+     */
+    fun setSelectedTouchRatio(ratio: Float, commit: Boolean): Float {
+        val control = _selected ?: return ratio
+        _resizing = !commit
+        var applied = ratio
+        val grid = gridSizePx
+        if (grid > 0 && control.height > 0) {
+            // the touch area (in px) snaps to whole grid cells
+            val cells = (control.height * control.userScale * applied / grid).roundToInt().coerceAtLeast(1)
+            applied = cells * grid / (control.height * control.userScale)
+        }
+        if (control.width > 0 && control.height > 0 && width > 0 && height > 0) {
+            val maxScale = minOf(width.toFloat() / control.width, height.toFloat() / control.height)
+            applied = minOf(applied, maxScale / control.userScale)
+        }
+        control.updateTouchRatio(applied)
         control.translationX = clampX(control, control.translationX)
         control.translationY = clampY(control, control.translationY)
         if (commit) {
@@ -133,7 +176,7 @@ class GamepadView : ConstraintLayout {
         }
         if (control.width > 0 && control.height > 0 && width > 0 && height > 0) {
             val maxScale = minOf(width.toFloat() / control.width, height.toFloat() / control.height)
-            scale = minOf(scale, maxScale)
+            scale = minOf(scale, maxScale / maxOf(1f, control.touchRatio))
         }
         return scale
     }
@@ -159,7 +202,11 @@ class GamepadView : ConstraintLayout {
             val name = controlName(control) ?: continue
             val scale = _store.getScale(name)
             if (control.userScale != scale) {
-                control.setUserScale(scale)
+                control.updateUserScale(scale)
+            }
+            val ratio = _store.getTouchRatio(name)
+            if (control.touchRatio != ratio) {
+                control.updateTouchRatio(ratio)
             }
             val saved = _store.get(name)
             control.translationX = clampX(control, (saved?.x ?: 0f) * width)
@@ -220,6 +267,7 @@ class GamepadView : ConstraintLayout {
         if (width <= 0 || height <= 0) return
         _store.put(name, control.translationX / width, control.translationY / height)
         _store.putScale(name, control.userScale)
+        _store.putTouchRatio(name, control.touchRatio)
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -242,7 +290,7 @@ class GamepadView : ConstraintLayout {
                     if (_selected !== control) {
                         _selected = control
                     }
-                    onControlSelected?.invoke(controlName(control), control.userScale)
+                    onControlSelected?.invoke(controlName(control), control.userScale, control.touchRatio)
                     invalidate()
                 }
             }
@@ -286,20 +334,17 @@ class GamepadView : ConstraintLayout {
         }
 
         for (control in controls) {
-            val paint = if (control === _selected || control === _dragging) {
-                _activeOutlinePaint
-            } else {
-                _outlinePaint
-            }
+            val active = control === _selected || control === _dragging
             val cx = centerX(control) + control.translationX
             val cy = centerY(control) + control.translationY
-            canvas.drawRect(
-                cx - halfWidth(control),
-                cy - halfHeight(control),
-                cx + halfWidth(control),
-                cy + halfHeight(control),
-                paint
-            )
+            // the control itself
+            val hw = control.width * control.userScale / 2f
+            val hh = control.height * control.userScale / 2f
+            canvas.drawRect(cx - hw, cy - hh, cx + hw, cy + hh, if (active) _activeOutlinePaint else _outlinePaint)
+            // its touch area (dashed)
+            val tw = hw * control.touchRatio
+            val th = hh * control.touchRatio
+            canvas.drawRect(cx - tw, cy - th, cx + tw, cy + th, if (active) _touchActivePaint else _touchPaint)
         }
     }
 }
