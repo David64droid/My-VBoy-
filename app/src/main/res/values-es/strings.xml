@@ -27,6 +27,13 @@
     <string name="fps_position_left">Arriba a la izquierda</string>
     <string name="fps_position_center">Arriba al centro</string>
     <string name="fps_position_right">Arriba a la derecha</string>
+    <string name="onscreen_input_menu_edit_layout">Mover controles en pantalla</string>
+    <string name="onscreen_input_menu_edit_layout_summary">Arrastra los controles a donde quieras, con una cuadrícula opcional</string>
+    <string name="control_editor_hint">Arrastra un control para moverlo. Las posiciones se guardan solas.</string>
+    <string name="control_editor_grid_off">Cuadrícula: apagada (movimiento libre)</string>
+    <string name="control_editor_grid_value">Cuadrícula: %1$d</string>
+    <string name="control_editor_reset">Restablecer</string>
+    <string name="control_editor_done">Listo</string>
     <string name="onscreen_input_menu_preview">Vista previa</string>
     <string name="controller_menu_controllers">Controladores</string>
     <string name="controller_menu_manage">Administrar controladores</string>
