@@ -48,11 +48,12 @@
     <string name="fps_position_right">Top right</string>
     <string name="onscreen_input_menu_edit_layout">Move &amp; Resize On-Screen Controls</string>
     <string name="onscreen_input_menu_edit_layout_summary">Drag the controls to place them, and change the size of each one (D-Pad touch areas included)</string>
-    <string name="control_editor_hint">Drag a control to move it. Tap it to resize it.</string>
+    <string name="control_editor_hint">Drag a control to move it. Tap it to change its size and touch area.</string>
     <string name="control_editor_grid_off">Grid: off</string>
     <string name="control_editor_grid_value">Grid: %1$d</string>
     <string name="control_editor_selected">Selected: %1$s</string>
     <string name="control_editor_size_value">Size: %1$d%%</string>
+    <string name="control_editor_touch_value">Touch area: %1$d%%</string>
     <string name="control_name_dpad_left">Left D-Pad</string>
     <string name="control_name_dpad_right">Right D-Pad</string>
     <string name="control_name_lt">LT</string>
