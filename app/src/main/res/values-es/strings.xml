@@ -29,11 +29,12 @@
     <string name="fps_position_right">Arriba a la derecha</string>
     <string name="onscreen_input_menu_edit_layout">Mover y redimensionar controles en pantalla</string>
     <string name="onscreen_input_menu_edit_layout_summary">Arrastra los controles para colocarlos y cambia el tamaño de cada uno (incluida el área de toque de las cruces)</string>
-    <string name="control_editor_hint">Arrastra un control para moverlo. Tócalo para cambiar su tamaño.</string>
+    <string name="control_editor_hint">Arrastra un control para moverlo. Tócalo para cambiar su tamaño y área de toque.</string>
     <string name="control_editor_grid_off">Cuadrícula: no</string>
     <string name="control_editor_grid_value">Cuadrícula: %1$d</string>
     <string name="control_editor_selected">Seleccionado: %1$s</string>
     <string name="control_editor_size_value">Tamaño: %1$d%%</string>
+    <string name="control_editor_touch_value">Área de toque: %1$d%%</string>
     <string name="control_name_dpad_left">Cruceta izquierda</string>
     <string name="control_name_dpad_right">Cruceta derecha</string>
     <string name="control_name_lt">LT</string>
