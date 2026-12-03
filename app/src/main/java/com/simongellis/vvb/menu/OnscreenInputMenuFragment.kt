@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.simongellis.vvb.R
+import com.simongellis.vvb.game.ControlEditorActivity
 import com.simongellis.vvb.game.PreviewActivity
 
 class OnscreenInputMenuFragment: PreferenceFragmentCompat() {
@@ -13,6 +14,11 @@ class OnscreenInputMenuFragment: PreferenceFragmentCompat() {
 
         findPreference<Preference>("onscreen_input_preview")!!.setOnPreferenceClickListener {
             preview()
+            true
+        }
+
+        findPreference<Preference>("onscreen_input_edit_layout")!!.setOnPreferenceClickListener {
+            startActivity(Intent(activity, ControlEditorActivity::class.java))
             true
         }
     }
