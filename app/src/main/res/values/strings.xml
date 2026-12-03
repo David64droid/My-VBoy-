@@ -1,5 +1,10 @@
 <resources>
     <string name="app_name" translatable="false">My VBoy!</string>
+    <string name="games_list_title" translatable="false">VB games (%1$d)</string>
+    <string name="games_list_settings">Settings</string>
+    <string name="games_list_add_folder">Add games folder</string>
+    <string name="games_list_no_folder">Tap + to add the folder with your games</string>
+    <string name="games_list_no_games">No games found in the selected folder</string>
     <string name="main_menu_game_actions" translatable="false">Game Actions</string>
     <string name="main_menu_now_playing" translatable="false">Now Playing</string>
     <string name="main_menu_load_game" translatable="false">Load Game</string>
