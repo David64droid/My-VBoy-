@@ -60,6 +60,9 @@
         <activity
             android:name=".game.PreviewActivity"
             android:theme="@style/GameTheme" />
+        <activity
+            android:name=".game.ControlEditorActivity"
+            android:theme="@style/GameTheme" />
 
         <meta-data
             android:name="com.simongellis.vvb.leia.LeiaAdapter"
