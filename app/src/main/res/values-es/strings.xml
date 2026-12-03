@@ -1,4 +1,8 @@
 <resources>
+    <string name="games_list_settings">Ajustes</string>
+    <string name="games_list_add_folder">Agregar carpeta de juegos</string>
+    <string name="games_list_no_folder">Toca + para agregar la carpeta con tus juegos</string>
+    <string name="games_list_no_games">No se encontraron juegos en la carpeta elegida</string>
     <string name="load_game_from_file">Cargar contenido</string>
     <string name="load_game_from_file_explanation">Puede descargar ROM de juegos de Virtual Boy y cargarlos aquí para jugarlos.\nPuede encontrar ROM gratuitos de Planet Virtual Boy, en https://virtual-boy.com/homebrew/.</string>
     <string name="load_game_recent_games">Historial</string>
