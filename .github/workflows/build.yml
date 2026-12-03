@@ -33,7 +33,11 @@ jobs:
         run: |
           echo "rust.targets=arm64" > local.properties
           chmod +x gradlew
-          ./gradlew assemblePlayStoreDebug --stacktrace
+          ./gradlew assemblePlayStoreDebug --stacktrace \
+            -Dorg.gradle.internal.http.connectionTimeout=120000 \
+            -Dorg.gradle.internal.http.socketTimeout=120000 \
+            -Dorg.gradle.internal.repository.max.retries=10 \
+            -Dorg.gradle.internal.repository.initial.backoff=2000
 
       - uses: actions/upload-artifact@v4
         with:
