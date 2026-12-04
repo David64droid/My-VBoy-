@@ -17,6 +17,10 @@ class DpadControl: Control {
     private val _arrowGraphic = ContextCompat.getDrawable(context, R.drawable.ic_dpad_arrow)!!
     private val _boundsPaint: Paint = Paint()
 
+    // The default graphic leaves an eighth of the view free on each side
+    override val skinInset: Float
+        get() = 1f / 8f
+
     private var _activeButtons = 0
     private lateinit var _inputs: Map<Arrow, Input>
     private val _rawPaths: Map<Arrow, Path>

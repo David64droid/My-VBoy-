@@ -74,6 +74,7 @@ class GamepadView : ConstraintLayout {
         visibility = if (preferences.showVirtualGamepad) { VISIBLE } else { INVISIBLE }
         for (control in controls) {
             control.setPreferences(preferences)
+            control.skin = controlName(control)?.let { ControlSkins.load(context, it) }
         }
         applySavedLayout()
     }
