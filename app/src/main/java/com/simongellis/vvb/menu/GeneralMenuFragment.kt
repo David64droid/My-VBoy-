@@ -35,7 +35,7 @@ class GeneralMenuFragment: PreferenceFragmentCompat() {
             val sync = ExternalDataSync(requireContext())
             requireContext().contentResolver.openOutputStream(it)?.use(sync::export)
 
-            Toast.makeText(context, "Exported to ${it.path}", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, getString(R.string.general_menu_exported, it.path), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -46,7 +46,7 @@ class GeneralMenuFragment: PreferenceFragmentCompat() {
             if (result?.isFailure == true) {
                 Toast.makeText(context, "${result.exceptionOrNull()}", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "Imported to ${it.path}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, getString(R.string.general_menu_imported, it.path), Toast.LENGTH_LONG).show()
             }
         }
     }
