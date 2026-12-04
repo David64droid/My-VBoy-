@@ -122,7 +122,7 @@ class GamepadView : ConstraintLayout {
     /**
      * Resize the selected control. Call with commit = false while a slider is being dragged
      * (cheap, only scales the view) and commit = true when it is released (re-renders and saves).
-     * Returns the scale that was really applied (it may differ because of the grid or the screen size).
+     * Returns the scale that was applied.
      */
     fun setSelectedScale(scale: Float, commit: Boolean): Float {
         val control = _selected ?: return scale
@@ -146,11 +146,7 @@ class GamepadView : ConstraintLayout {
     fun setSelectedTouchRatio(ratio: Float, commit: Boolean): Float {
         val control = _selected ?: return ratio
         _resizing = !commit
-        var applied = ratio
-        if (control.width > 0 && control.height > 0 && width > 0 && height > 0) {
-            val maxScale = minOf(width.toFloat() / control.width, height.toFloat() / control.height)
-            applied = minOf(applied, maxScale / control.userScale)
-        }
+        val applied = ratio
         control.updateTouchRatio(applied)
         control.translationX = clampX(control, control.translationX)
         control.translationY = clampY(control, control.translationY)
@@ -161,15 +157,9 @@ class GamepadView : ConstraintLayout {
         return applied
     }
 
-    /** The size is exactly what the slider says (every percent), but never bigger than the screen. */
-    private fun snapScale(control: Control, desired: Float): Float {
-        var scale = desired
-        if (control.width > 0 && control.height > 0 && width > 0 && height > 0) {
-            val maxScale = minOf(width.toFloat() / control.width, height.toFloat() / control.height)
-            scale = minOf(scale, maxScale / maxOf(1f, control.touchRatio))
-        }
-        return scale
-    }
+    /** The size is exactly what the slider says (every percent). */
+    @Suppress("UNUSED_PARAMETER")
+    private fun snapScale(control: Control, desired: Float): Float = desired
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
@@ -207,21 +197,18 @@ class GamepadView : ConstraintLayout {
     // Controls are scaled around their centre; these work with the scaled (visible) rectangle
     private fun centerX(control: View) = control.left + control.width / 2f
     private fun centerY(control: View) = control.top + control.height / 2f
-    private fun halfWidth(control: View) = control.width * control.scaleX / 2f
+
+    // The boxes are exact squares. A control's view is a bit wider than tall (that extra width is
+    // only room for the parallax effect), so every side is measured from the height.
+    private fun halfWidth(control: View) = control.height * control.scaleX / 2f
     private fun halfHeight(control: View) = control.height * control.scaleY / 2f
 
-    // Controls can't leave the gamepad area (which is the screen)
-    private fun clampX(control: View, tx: Float): Float {
-        val lo = halfWidth(control) - centerX(control)
-        val hi = width - halfWidth(control) - centerX(control)
-        return if (hi < lo) lo else tx.coerceIn(lo, hi)
-    }
+    // Controls have no limits: they can go anywhere, even partly or fully off the screen
+    @Suppress("UNUSED_PARAMETER")
+    private fun clampX(control: View, tx: Float): Float = tx
 
-    private fun clampY(control: View, ty: Float): Float {
-        val lo = halfHeight(control) - centerY(control)
-        val hi = height - halfHeight(control) - centerY(control)
-        return if (hi < lo) lo else ty.coerceIn(lo, hi)
-    }
+    @Suppress("UNUSED_PARAMETER")
+    private fun clampY(control: View, ty: Float): Float = ty
 
     private fun findControlAt(x: Float, y: Float): Control? {
         return controls
@@ -328,8 +315,8 @@ class GamepadView : ConstraintLayout {
             val cx = centerX(control) + control.translationX
             val cy = centerY(control) + control.translationY
             // the control itself
-            val hw = control.width * control.userScale / 2f
-            val hh = control.height * control.userScale / 2f
+            val hw = control.height * control.userScale / 2f
+            val hh = hw
             canvas.drawRect(cx - hw, cy - hh, cx + hw, cy + hh, if (active) _activeOutlinePaint else _outlinePaint)
             // its touch area (dashed)
             val tw = hw * control.touchRatio

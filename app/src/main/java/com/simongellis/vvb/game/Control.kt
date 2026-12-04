@@ -80,9 +80,10 @@ abstract class Control: View {
 
     /** Is this point (in the view's own coordinates) inside the touch area? */
     fun isInTouchArea(x: Float, y: Float): Boolean {
-        val q = touchFraction
-        return kotlin.math.abs(x - width / 2f) <= q * width / 2f &&
-            kotlin.math.abs(y - height / 2f) <= q * height / 2f
+        // An exact square: the view is wider than tall only to leave room for the parallax effect
+        val half = touchFraction * height / 2f
+        return kotlin.math.abs(x - width / 2f) <= half &&
+            kotlin.math.abs(y - height / 2f) <= half
     }
 
     constructor(context: Context) : super(context)
