@@ -115,6 +115,8 @@ android {
     namespace 'com.simongellis.vvb'
     androidResources {
         noCompress = ['vb']
+        // The app is in Spanish, whatever language the phone uses
+        localeFilters.add('es')
     }
 }
 
