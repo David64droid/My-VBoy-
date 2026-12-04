@@ -11,15 +11,16 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.simongellis.vvb.R
 import com.simongellis.vvb.emulator.Input
+import kotlin.math.roundToInt
 
 class DpadControl: Control {
     private val _centerGraphic = ContextCompat.getDrawable(context, R.drawable.ic_dpad_center)!!
     private val _arrowGraphic = ContextCompat.getDrawable(context, R.drawable.ic_dpad_arrow)!!
     private val _boundsPaint: Paint = Paint()
 
-    // The default graphic leaves an eighth of the view free on each side
+    // The graphic leaves a thin strip of the view free on each side (6dp of the 147dp view)
     override val skinInset: Float
-        get() = 1f / 8f
+        get() = EDGE_INSET
 
     private var _activeButtons = 0
     private lateinit var _inputs: Map<Arrow, Input>
@@ -49,8 +50,8 @@ class DpadControl: Control {
     }
 
     private fun computeArrowPath(rotation: Float): Path {
-        val diagonalSensitivity = 1f/6f // 0f is none, .5f is max
-        val deadZoneApothem = 1f/12f // half the width of the dead zone in the middle
+        val diagonalSensitivity = 0.204f // 0f is none, .5f is max
+        val deadZoneApothem = 0.102f // half the width of the dead zone in the middle
         return Path().apply {
             moveTo(0f, diagonalSensitivity)
             lineTo(.5f - deadZoneApothem, .5f - deadZoneApothem)
@@ -122,8 +123,8 @@ class DpadControl: Control {
         val pivotX = width.toFloat() / 2
         val pivotY = height.toFloat() / 2
 
-        val visualLeft = width / 8
-        val visualTop = height / 8
+        val visualLeft = (width * EDGE_INSET).roundToInt()
+        val visualTop = (height * EDGE_INSET).roundToInt()
         val visualRight = width - visualLeft
         val visualBottom = height - visualTop
 
@@ -180,6 +181,11 @@ class DpadControl: Control {
             realState = state
         }
         super.onRestoreInstanceState(realState)
+    }
+
+    private companion object {
+        // The view is 147dp and the graphic inside it is 135dp, so 6dp are left free on each side
+        const val EDGE_INSET = 6f / 147f
     }
 
     enum class Arrow(val mask: Int, @StyleableRes val id: Int) {

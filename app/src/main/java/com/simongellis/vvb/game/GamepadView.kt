@@ -147,12 +147,6 @@ class GamepadView : ConstraintLayout {
         val control = _selected ?: return ratio
         _resizing = !commit
         var applied = ratio
-        val grid = gridSizePx
-        if (grid > 0 && control.height > 0) {
-            // the touch area (in px) snaps to whole grid cells
-            val cells = (control.height * control.userScale * applied / grid).roundToInt().coerceAtLeast(1)
-            applied = cells * grid / (control.height * control.userScale)
-        }
         if (control.width > 0 && control.height > 0 && width > 0 && height > 0) {
             val maxScale = minOf(width.toFloat() / control.width, height.toFloat() / control.height)
             applied = minOf(applied, maxScale / control.userScale)
@@ -167,14 +161,9 @@ class GamepadView : ConstraintLayout {
         return applied
     }
 
-    /** With a grid, the control's size snaps to whole grid cells. It can never be bigger than the screen. */
+    /** The size is exactly what the slider says (every percent), but never bigger than the screen. */
     private fun snapScale(control: Control, desired: Float): Float {
         var scale = desired
-        val grid = gridSizePx
-        if (grid > 0 && control.height > 0) {
-            val cells = (control.height * scale / grid).roundToInt().coerceAtLeast(1)
-            scale = cells * grid / control.height.toFloat()
-        }
         if (control.width > 0 && control.height > 0 && width > 0 && height > 0) {
             val maxScale = minOf(width.toFloat() / control.width, height.toFloat() / control.height)
             scale = minOf(scale, maxScale / maxOf(1f, control.touchRatio))
