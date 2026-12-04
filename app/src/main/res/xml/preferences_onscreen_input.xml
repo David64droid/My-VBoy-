@@ -42,6 +42,11 @@
         app:title="@string/onscreen_input_menu_edit_layout"
         app:summary="@string/onscreen_input_menu_edit_layout_summary" />
     <Preference
+        app:key="onscreen_input_skins"
+        app:title="@string/onscreen_input_menu_skins"
+        app:summary="@string/onscreen_input_menu_skins_summary"
+        app:fragment="com.simongellis.vvb.menu.ControlSkinsMenuFragment" />
+    <Preference
         app:key="onscreen_input_preview"
         app:title="@string/onscreen_input_menu_preview" />
 </PreferenceScreen>

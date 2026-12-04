@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference
+        app:key="skins_help"
+        app:selectable="false"
+        app:summary="@string/control_skins_help" />
+    <Preference
+        app:key="skin_lt"
+        app:title="@string/control_name_lt" />
+    <Preference
+        app:key="skin_rt"
+        app:title="@string/control_name_rt" />
+    <Preference
+        app:key="skin_a"
+        app:title="@string/control_name_a" />
+    <Preference
+        app:key="skin_b"
+        app:title="@string/control_name_b" />
+    <Preference
+        app:key="skin_start"
+        app:title="@string/control_name_start" />
+    <Preference
+        app:key="skin_select"
+        app:title="@string/control_name_select" />
+    <Preference
+        app:key="skin_dpad_left"
+        app:title="@string/control_name_dpad_left" />
+    <Preference
+        app:key="skin_dpad_right"
+        app:title="@string/control_name_dpad_right" />
+    <Preference
+        app:key="skin_remove_all"
+        app:title="@string/control_skin_remove_all"
+        app:summary="@string/control_skin_remove_all_summary" />
+</PreferenceScreen>
