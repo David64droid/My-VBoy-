@@ -4,6 +4,8 @@
     <color name="vb_very_dim">#440000</color>
     <color name="vb_dim">#660000</color>
     <color name="vb_black">#000000</color>
+    <color name="app_background">#1E1E24</color>
+    <color name="games_divider">#3A3A44</color>
     <color name="alignment_marker_color">#b4b4b4</color>
     <color name="red">#ff0000</color>
     <color name="orange">#ff7000</color>

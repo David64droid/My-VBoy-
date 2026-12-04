@@ -1,6 +1,11 @@
 <resources>
     <string name="app_name" translatable="false">My VBoy!</string>
     <string name="games_list_title" translatable="false">VB games (%1$d)</string>
+    <string name="games_list_view_mode">Cambiar vista</string>
+    <string name="cover_add">Agregar carátula</string>
+    <string name="cover_change">Cambiar carátula</string>
+    <string name="cover_remove">Quitar carátula</string>
+    <string name="cover_error">No se pudo usar esa imagen</string>
     <string name="games_list_settings">Ajustes</string>
     <string name="games_list_add_folder">Agregar carpeta de juegos</string>
     <string name="games_list_no_folder">Toca + para agregar la carpeta con tus juegos</string>
