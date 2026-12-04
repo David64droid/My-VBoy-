@@ -35,7 +35,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_max="340dp">
+        app:layout_constraintWidth_max="420dp">
 
         <TextView
             android:id="@+id/selected_label"
@@ -52,10 +52,14 @@
 
             <TextView
                 android:id="@+id/grid_label"
-                android:layout_width="132dp"
+                android:layout_width="150dp"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
                 android:textColor="@android:color/white"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeTextType="uniform" />
 
             <SeekBar
                 android:id="@+id/grid_seekbar"
@@ -72,10 +76,14 @@
 
             <TextView
                 android:id="@+id/size_label"
-                android:layout_width="132dp"
+                android:layout_width="150dp"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
                 android:textColor="@android:color/white"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeTextType="uniform" />
 
             <SeekBar
                 android:id="@+id/size_seekbar"
@@ -92,10 +100,14 @@
 
             <TextView
                 android:id="@+id/touch_label"
-                android:layout_width="132dp"
+                android:layout_width="150dp"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
                 android:textColor="@android:color/white"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeTextType="uniform" />
 
             <SeekBar
                 android:id="@+id/touch_seekbar"
